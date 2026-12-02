@@ -1,4 +1,5 @@
 # Генератор паролей
+import random
 
 def generate_password():
-    pass
+    chars = "0123456789"
