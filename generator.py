@@ -6,3 +6,4 @@ def generate_password():
     password = ""
     for i in range(4):
         password += random.choice(chars)
+    return password
