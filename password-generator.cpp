@@ -51,3 +51,166 @@ struct PasswordReport {
     bool has_digit = false;
     bool has_special = false;
 };
+
+class RandomEngine {
+public:
+    RandomEngine() : rng_(create_seed_seq()) {}
+
+    std::size_t index(std::size_t max_exclusive) {
+        if (max_exclusive <= 1) {
+            return 0;
+        }
+        std::uniform_int_distribution<std::size_t> dist(0, max_exclusive - 1);
+        return dist(rng_);
+    }
+
+    bool chance(double probability) {
+        if (probability <= 0.0) {
+            return false;
+        }
+        if (probability >= 1.0) {
+            return true;
+        }
+        std::bernoulli_distribution dist(probability);
+        return dist(rng_);
+    }
+
+    template <typename Container>
+    void shuffle(Container& c) {
+        if (c.size() > 1) {
+            std::shuffle(c.begin(), c.end(), rng_);
+        }
+    }
+
+private:
+    std::mt19937_64 rng_;
+
+    static std::seed_seq create_seed_seq() {
+        std::random_device rd;
+        std::array<std::uint32_t, 8> seeds{};
+        for (auto& s : seeds) {
+            s = rd();
+        }
+        return std::seed_seq(seeds.begin(), seeds.end());
+    }
+};
+
+std::string get_pool(const char* all_chars, const char* safe_chars, bool avoid_ambiguous) {
+    return std::string(avoid_ambiguous ? safe_chars : all_chars);
+}
+
+std::vector<std::string> build_active_pools(const GeneratorConfig& cfg) {
+    std::vector<std::string> pools;
+    if (cfg.use_lower) {
+        pools.push_back(get_pool(LOWERCASE_ALL, LOWERCASE_SAFE, cfg.avoid_ambiguous));
+    }
+    if (cfg.use_upper) {
+        pools.push_back(get_pool(UPPERCASE_ALL, UPPERCASE_SAFE, cfg.avoid_ambiguous));
+    }
+    if (cfg.use_digits) {
+        pools.push_back(get_pool(DIGITS_ALL, DIGITS_SAFE, cfg.avoid_ambiguous));
+    }
+    if (cfg.use_special) {
+        pools.push_back(get_pool(SPECIAL_BASIC, SPECIAL_SAFE, cfg.avoid_ambiguous));
+    }
+    return pools;
+}
+
+std::string merge_pools(const std::vector<std::string>& pools) {
+    std::string combined;
+    for (const auto& p : pools) {
+        combined += p;
+    }
+    return combined;
+}
+
+std::size_t estimate_alphabet_size(const GeneratorConfig& cfg) {
+    if (cfg.pronounceable_mode) {
+        std::size_t size = 0;
+        if (cfg.use_lower) {
+            size += std::string(cfg.avoid_ambiguous ? VOWELS
+
+
+_SAFE : VOWELS_LOWER).size();
+            size += std::string(cfg.avoid_ambiguous ? CONSONANTS_SAFE : CONSONANTS_LOWER).size();
+        }
+        if (cfg.use_upper) {
+            size += std::string(cfg.avoid_ambiguous ? VOWELS_SAFE : VOWELS_LOWER).size();
+            size += std::string(cfg.avoid_ambiguous ? CONSONANTS_SAFE : CONSONANTS_LOWER).size();
+        }
+        if (cfg.use_digits) {
+            size += std::string(cfg.avoid_ambiguous ? DIGITS_SAFE : DIGITS_ALL).size();
+        }
+        if (cfg.use_special) {
+            size += std::string(cfg.avoid_ambiguous ? SPECIAL_SAFE : SPECIAL_BASIC).size();
+        }
+        return size > 0 ? size : 26;
+    }
+    std::string merged = merge_pools(build_active_pools(cfg));
+    return merged.empty() ? 26 : merged.size();
+}
+
+std::string generate_pronounceable(const GeneratorConfig& cfg, RandomEngine& engine) {
+    const std::string vowels = cfg.avoid_ambiguous ? VOWELS_SAFE : VOWELS_LOWER;
+    const std::string consonants = cfg.avoid_ambiguous ? CONSONANTS_SAFE : CONSONANTS_LOWER;
+    const std::string digits = cfg.avoid_ambiguous ? DIGITS_SAFE : DIGITS_ALL;
+    const std::string specials = cfg.avoid_ambiguous ? SPECIAL_SAFE : SPECIAL_BASIC;
+
+    std::size_t digit_tail = 0;
+    if (cfg.use_digits && cfg.length >= 4) {
+        digit_tail = std::min<std::size_t>(3, std::max<std::size_t>(1, cfg.length / 4));
+    }
+
+    std::size_t special_tail = 0;
+    if (cfg.use_special && cfg.length > digit_tail + 2) {
+        special_tail = 1;
+    }
+
+    const std::size_t word_len = (cfg.length > digit_tail + special_tail)
+                                     ? (cfg.length - digit_tail - special_tail)
+                                     : cfg.length;
+
+    std::string result;
+    result.reserve(cfg.length);
+
+    bool use_consonant = true;
+    for (std::size_t i = 0; i < word_len; ++i) {
+        char ch = 'a';
+        if (use_consonant) {
+            ch = consonants[engine.index(consonants.size())];
+        } else {
+            ch = vowels[engine.index(vowels.size())];
+        }
+
+        if (cfg.use_upper && (i == 0 || engine.chance(0.20))) {
+            ch = static_cast<char>(std::toupper(static_cast<unsigned char>(ch)));
+        } else if (!cfg.use_lower) {
+            ch = static_cast<char>(std::toupper(static_cast<unsigned char>(ch)));
+        }
+
+        result.push_back(ch);
+        use_consonant = !use_consonant;
+    }
+
+    for (std::size_t i = 0; i < digit_tail && result.size() < cfg.length; ++i) {
+        result.push_back(digits[engine.index(digits.size())]);
+    }
+
+    for (std::size_t i = 0; i < special_tail && result.size() < cfg.length; ++i) {
+        result.push_back(specials[engine.index(specials.size())]);
+    }
+
+    while (result.size() < cfg.length) {
+        if (!digits.empty() && cfg.use_digits) {
+            result.push_back(digits[engine.index(digits.size())]);
+        } else {
+            result.push_back(vowels[engine.index(vowels.size())]);
+        }
+    }
+
+    if (result.size() > cfg.length) {
+        result.resize(cfg.length);
+    }
+
+    return result;
+}
