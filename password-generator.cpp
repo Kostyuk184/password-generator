@@ -22,3 +22,8 @@ constexpr const char* LOWERCASE_SAFE = "abcdefghijkmnpqrstuvwxyz";
 constexpr const char* UPPERCASE_SAFE = "ABCDEFGHJKLMNPQRSTUVWXYZ";
 constexpr const char* DIGITS_SAFE    = "23456789";
 constexpr const char* SPECIAL_SAFE   = "!@#$%*-+=";
+
+constexpr const char* VOWELS_LOWER     = "aeiou";
+constexpr const char* VOWELS_SAFE      = "aeu";
+constexpr const char* CONSONANTS_LOWER = "bcdfghjklmnpqrstvwxyz";
+constexpr const char* CONSONANTS_SAFE  = "cdfghkmnpqrtvwxyz";
