@@ -353,6 +353,16 @@ bool read_yes_no(const std::string& prompt, bool default_val) {
     }
 }
 
+std::string read_filename(const std::string& prompt, const std::string& default_name) {
+    std::cout « prompt « " [по умолч. " « default_name « "]: ";
+    std::string line;
+    if (!std::getline(std::cin, line) || line.empty()) {
+        return default_name;
+    }
+    return line;
+}
+
+
 
 
 
