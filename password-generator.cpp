@@ -244,3 +244,11 @@ std::string generate_standard(const GeneratorConfig& cfg, RandomEngine& engine) 
     return std::string(buffer.begin(), buffer.end());
 }
 
+std::string generate_password(const GeneratorConfig& cfg, RandomEngine& engine) {
+    if (cfg.pronounceable_mode) {
+        return generate_pronounceable(cfg, engine);
+    }
+    return generate_standard(cfg, engine);
+}
+
+
