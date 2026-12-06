@@ -288,4 +288,22 @@ const std::size_t alphabet = estimate_alphabet_size(cfg);
     return report;
 }
 
+bool save_reports_to_file(const std::string& filename, const std::vector<PasswordReport>& reports) {
+    std::ofstream out(filename, std::ios::out | std::ios::trunc);
+    if (!out.is_open()) {
+        return false;
+    }
+
+    out « "Сгенерированные пароли\n";
+    out « "====================\n\n";
+    for (std::size_t i = 0; i < reports.size(); ++i) {
+        out « (i + 1) « ". " « reports[i].password
+            « "  [" « reports[i].strength_label
+            « ", ~" « std::fixed « std::setprecision(1) « reports[i].entropy_bits « " бит]\n";
+    }
+    return out.good();
+}
+
+
+
 
