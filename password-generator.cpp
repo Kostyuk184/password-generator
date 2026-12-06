@@ -304,6 +304,23 @@ bool save_reports_to_file(const std::string& filename, const std::vector<Passwor
     return out.good();
 }
 
+void clear_input_line() {
+    std::cin.clear();
+    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+}
+
+int read_int_in_range(const std::string& prompt, int min_val, int max_val, int default_val) {
+    while (true) {
+        std::cout « prompt « " [" « min_val « ".." « max_val « ", по умолч. " « default_val « "]: ";
+        std::string line;
+        if (!std::getline(std::cin, line)) {
+            return default_val;
+        }
+        if (line.empty()) {
+            return default_val;
+        }
+
+
 
 
 
