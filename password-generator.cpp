@@ -264,4 +264,20 @@ std::string classify_strength(double entropy, std::size_t length) {
     return "Очень надёжный";
 }
 
+PasswordReport analyze_password(const std::string& password, const GeneratorConfig& cfg) {
+    PasswordReport report;
+    report.password = password;
+
+    for (unsigned char uc : password) {
+        if (std::islower(uc)) {
+            report.has_lower = true;
+        } else if (std::isupper(uc)) {
+            report.has_upper = true;
+        } else if (std::isdigit(uc)) {
+            report.has_digit = true;
+        } else {
+            report.has_special = true;
+        }
+    }
+
 
