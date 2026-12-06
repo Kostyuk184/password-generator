@@ -215,4 +215,32 @@ std::string generate_pronounceable(const GeneratorConfig& cfg, RandomEngine& eng
     return result;
 }
 
+std::string generate_standard(const GeneratorConfig& cfg, RandomEngine& engine) {
+    std::vector<std::string> pools = build_active_pools(cfg);
+    if (pools.empty()) {
+        pools.push_back(get_pool(LOWERCASE_ALL, LOWERCASE_SAFE, cfg.avoid_ambiguous));
+    }
+
+    const std::string combined = merge_pools(pools);
+    std::vector<char> buffer;
+    buffer.reserve(cfg.length);
+
+    if (cfg.require_each_selected_type) {
+        for (const auto& pool : pools) {
+            if (!pool.empty() && buffer.size() < cfg.length) {
+                buffer.push_back(pool[engine.index(pool.size())]);
+            }
+        }
+    }
+
+    while (buffer.size() < cfg.length) {
+        buffer.push_back(combined[engine.index(combined.size())]);
+    }
+
+    engine.shuffle(buffer)
+
+
+;
+    return std::string(buffer.begin(), buffer.end());
+}
 
