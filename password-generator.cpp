@@ -280,4 +280,12 @@ PasswordReport analyze_password(const std::string& password, const GeneratorConf
         }
     }
 
+const std::size_t alphabet = estimate_alphabet_size(cfg);
+    if (!password.empty() && alphabet > 1) {
+        report.entropy_bits = static_cast<double>(password.size()) * std::log2(static_cast<double>(alphabet));
+    }
+    report.strength_label = classify_strength(report.entropy_bits, password.size());
+    return report;
+}
+
 
