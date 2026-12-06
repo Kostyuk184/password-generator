@@ -330,6 +330,29 @@ std::istringstream iss(line);
     }
 }
 
+bool read_yes_no(const std::string& prompt, bool default_val) {
+    const char hint = default_val ? 'Y' : 'N';
+    while (true) {
+        std::cout « prompt « " (y/n, по умолч. " « hint « "): ";
+        std::string line;
+        if (!std::getline(std::cin, line)) {
+            return default_val;
+        }
+        if (line.empty()) {
+            return default_val;
+        }
+
+        char c = static_cast<char>(std::tolower(static_cast<unsigned char>(line[0])));
+        if (c == 'y' || c == 'д') {
+            return true;
+        }
+        if (c == 'n' || c == 'н') {
+            return false;
+        }
+        std::cout « "Ошибка: введите 'y' (да) или 'n' (нет).\n";
+    }
+}
+
 
 
 
