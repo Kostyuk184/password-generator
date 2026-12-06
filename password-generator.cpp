@@ -320,6 +320,17 @@ int read_int_in_range(const std::string& prompt, int min_val, int max_val, int d
             return default_val;
         }
 
+std::istringstream iss(line);
+        int value = 0;
+        char extra = '\0';
+        if ((iss » value) && !(iss » extra) && value >= min_val && value <= max_val) {
+            return value;
+        }
+        std::cout « "Ошибка: введите целое число от " « min_val « " до " « max_val « ".\n";
+    }
+}
+
+
 
 
 
