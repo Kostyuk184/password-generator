@@ -251,4 +251,17 @@ std::string generate_password(const GeneratorConfig& cfg, RandomEngine& engine) 
     return generate_standard(cfg, engine);
 }
 
+std::string classify_strength(double entropy, std::size_t length) {
+    if (length < 6 || entropy < 35.0) {
+        return "Слабый";
+    }
+    if (entropy < 55.0) {
+        return "Средний";
+    }
+    if (entropy < 80.0) {
+        return "Надёжный";
+    }
+    return "Очень надёжный";
+}
+
 
