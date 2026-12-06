@@ -362,6 +362,21 @@ std::string read_filename(const std::string& prompt, const std::string& default_
     return line;
 }
 
+void print_config_summary(const GeneratorConfig& cfg) {
+    std::cout « "\n--- Текущие настройки ---\n";
+    std::cout « "Режим:               " « (cfg.pronounceable_mode ? "Читаемый (слоги)" : "Стандартный") « "\n";
+    std::cout « "Длина пароля:        " « cfg.length « "\n";
+    std::cout « "Количество:          " « cfg.count « "\n";
+    std::cout « "Строчные буквы (a-z): " « (cfg.use_lower ? "да" : "нет") « "\n";
+    std::cout « "Прописные (A-Z):     " « (cfg.use_upper ? "да" : "нет") « "\n";
+    std::cout « "Цифры (0-9):         " « (cfg.use_digits ? "да" : "нет") « "\n";
+    std::cout « "Спецсимволы:         " « (cfg.use_special ? "да" : "нет") « "\n";
+    std::cout « "Без похожих символов: " « (cfg.avoid_ambiguous ? "да" : "нет") « "\n";
+    std::cout « "Сохранять в файл:    " « (cfg.save_to_file ? cfg.output_filename : "нет") « "\n";
+    std::cout « "-------------------------\n\n";
+}
+
+
 
 
 
