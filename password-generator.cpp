@@ -422,6 +422,31 @@ void run_generation(const GeneratorConfig& cfg, RandomEngine& engine) {
                   « " | ~" « std::fixed « std::setprecision(1) « r.entropy_bits « " бит\n";
     }
 
+std::cout « "===========================\n";
+
+    if (cfg.save_to_file) {
+        if (save_reports_to_file(cfg.output_filename, reports)) {
+            std::cout « "Пароли сохранены в файл: " « cfg.output_filename « "\n";
+        } else {
+            std::cout « "Ошибка записи в файл: " « cfg.output_filename « "\n";
+        }
+    }
+}
+
+void print_main_menu() {
+    std::cout « "\n========================================\n";
+    std::cout « "      ГЕНЕРАТОР ОБЫЧНЫХ ПАРОЛЕЙ (C++17)   \n";
+    std::cout « "========================================\n";
+    std::cout « "1. Быстрая генерация по текущим настройкам\n";
+    std::cout « "2. Настроить параметры и сгенерировать\n";
+    std::cout « "3. Профиль «Обычный читаемый пароль» (12 симв.)\n";
+    std::cout « "4. Профиль «Стандартный аккаунт» (14 симв., без 0/O/1/l/I)\n";
+    std::cout « "5. Показать текущие настройки\n";
+    std::cout « "0. Выход\n";
+    std::cout « "----------------------------------------\n";
+}
+
+
 
 
 
