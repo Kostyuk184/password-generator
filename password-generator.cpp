@@ -376,6 +376,35 @@ void print_config_summary(const GeneratorConfig& cfg) {
     std::cout « "-------------------------\n\n";
 }
 
+void configure_interactive(GeneratorConfig& cfg) {
+    std::cout « "\n=== Настройка генератора обычных паролей ===\n";
+    cfg.length = static_cast<std::size_t>(read_int_in_range("Длина пароля", 4, 128, static_cast<int>(cfg.length)));
+    cfg.count = read_int_in_range("Сколько паролей сгенерировать", 1, 100, cfg.count);
+    cfg.pronounceable_mode = read_yes_no("Использовать читаемый слоговой режим", cfg.pronounceable_mode);
+    cfg.use_lower = read_yes_no("Включить строчные буквы", cfg.use_lower);
+    cfg.use_upper = read_yes_no("Включить прописные буквы", cfg.use_upper);
+    cfg.use_digits = read_yes_no("Включить цифры", cfg.use_digits);
+    cfg.use_special = read_yes_no("Включить базовые спецсимволы", cfg.use_special);
+    cfg.avoid_ambiguous = read_yes_no("Исключить похожие символы (0/O, 1/l/I)", cfg.avoid_ambiguous);
+
+    if (!cfg.pronounceable_mode) {
+        cfg.require_each_selected_type = read_yes_no(
+            "Гарантировать наличие хотя бы одного символа из каждого выбранного набора",
+            cfg.require_each_selected_type);
+    }
+
+    if (!cfg.use_lower && !cfg.use_upper && !cfg.use_digits && !cfg.use_special) {
+        std::cout « "Ни один набор не выбран — автоматически включены строчные буквы.\n";
+        cfg.use_lower = true;
+    }
+
+    cfg.save_to_file = read_yes_no("Сохранить результат в текстовый файл", cfg.save_to_file);
+    if (cfg.save_to_file) {
+        cfg.output_filename = read_filename("Имя файла", cfg.output_filename);
+    }
+}
+
+
 
 
 
