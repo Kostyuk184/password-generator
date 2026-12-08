@@ -55,7 +55,6 @@ struct PasswordReport {
 
 class RandomEngine {
 public:
-    // ИСПРАВЛЕНИЕ: Инициализация seed_seq внутри конструктора
     RandomEngine() {
         std::seed_seq seq = create_seed_seq();
         rng_.seed(seq);
@@ -469,6 +468,14 @@ void apply_standard_account_preset(GeneratorConfig& cfg) {
     cfg.require_each_selected_type = true;
 }
 
+// Новая функция для паузы
+void wait_for_enter() {
+    std::cout << "\nНажмите Enter, чтобы вернуться в меню...";
+    // Очищаем поток ввода от лишних символов
+    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+    std::cin.get();
+}
+
 } // namespace passgen
 
 int main() {
@@ -486,23 +493,28 @@ int main() {
         switch (choice) {
             case 1:
                 passgen::run_generation(config, engine);
+                passgen::wait_for_enter();
                 break;
             case 2:
                 passgen::configure_interactive(config);
                 passgen::run_generation(config, engine);
+                passgen::wait_for_enter();
                 break;
             case 3:
                 passgen::apply_readable_preset(config);
                 passgen::print_config_summary(config);
                 passgen::run_generation(config, engine);
+                passgen::wait_for_enter();
                 break;
             case 4:
                 passgen::apply_standard_account_preset(config);
                 passgen::print_config_summary(config);
                 passgen::run_generation(config, engine);
+                passgen::wait_for_enter();
                 break;
             case 5:
                 passgen::print_config_summary(config);
+                passgen::wait_for_enter();
                 break;
             case 0:
                 running = false;
@@ -515,7 +527,6 @@ int main() {
 
     return 0;
 }
-
 
 
 
