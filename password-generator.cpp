@@ -446,6 +446,33 @@ void print_main_menu() {
     std::cout « "----------------------------------------\n";
 }
 
+void apply_readable_preset(GeneratorConfig& cfg) {
+    cfg.length = 12;
+
+
+cfg.count = 5;
+    cfg.pronounceable_mode = true;
+    cfg.use_lower = true;
+    cfg.use_upper = true;
+    cfg.use_digits = true;
+    cfg.use_special = false;
+    cfg.avoid_ambiguous = true;
+}
+
+void apply_standard_account_preset(GeneratorConfig& cfg) {
+    cfg.length = 14;
+    cfg.count = 5;
+    cfg.pronounceable_mode = false;
+    cfg.use_lower = true;
+    cfg.use_upper = true;
+    cfg.use_digits = true;
+    cfg.use_special = false;
+    cfg.avoid_ambiguous = true;
+    cfg.require_each_selected_type = true;
+}
+
+
+
 
 
 
