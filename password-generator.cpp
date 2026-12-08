@@ -1,5 +1,5 @@
 #include <algorithm>
-#include <array> // Добавлено для std::array
+#include <array>
 #include <cctype>
 #include <cmath>
 #include <cstdint>
@@ -55,7 +55,11 @@ struct PasswordReport {
 
 class RandomEngine {
 public:
-    RandomEngine() : rng_(create_seed_seq()) {}
+    // ИСПРАВЛЕНИЕ: Инициализация seed_seq внутри конструктора
+    RandomEngine() {
+        std::seed_seq seq = create_seed_seq();
+        rng_.seed(seq);
+    }
 
     std::size_t index(std::size_t max_exclusive) {
         if (max_exclusive <= 1) {
@@ -511,7 +515,6 @@ int main() {
 
     return 0;
 }
-
 
 
 
