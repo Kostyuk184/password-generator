@@ -471,6 +471,20 @@ void apply_standard_account_preset(GeneratorConfig& cfg) {
     cfg.require_each_selected_type = true;
 }
 
+} // namespace passgen
+
+int main() {
+    std::ios::sync_with_stdio(true);
+
+    passgen::RandomEngine engine;
+    passgen::GeneratorConfig config;
+    apply_standard_account_preset(config);
+
+    bool running = true;
+    while (running) {
+        passgen::print_main_menu();
+        int choice = passgen::read_int_in_range("Выберите пункт меню", 0, 5, 1);
+
 
 
 
