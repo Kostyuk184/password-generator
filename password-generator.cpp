@@ -404,6 +404,24 @@ void configure_interactive(GeneratorConfig& cfg) {
     }
 }
 
+void run_generation(const GeneratorConfig& cfg, RandomEngine& engine) {
+    std::vector<PasswordReport> reports;
+    reports.reserve(static_cast<std::size_t>(cfg.count));
+
+    for (int i = 0; i < cfg.count; ++i) {
+        std::string pwd = generate_password(cfg, engine);
+        reports.push_back(analyze_password(pwd, cfg));
+    }
+
+    std::cout « "\n=== Результат генерации ===\n";
+    for (std::size_t i = 0; i < reports.size(); ++i) {
+        const auto& r = reports[i];
+        std::cout « std::setw(2) « (i + 1) « ") "
+                  « std::setw(static_cast<int>(std::max<std::size_t>(16, cfg.length + 2))) « std::left « r.password
+                  « " | " « std::setw(14) « r.strength_label
+                  « " | ~" « std::fixed « std::setprecision(1) « r.entropy_bits « " бит\n";
+    }
+
 
 
 
