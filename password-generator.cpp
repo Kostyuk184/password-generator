@@ -485,6 +485,39 @@ int main() {
         passgen::print_main_menu();
         int choice = passgen::read_int_in_range("Выберите пункт меню", 0, 5, 1);
 
+switch (choice) {
+            case 1:
+                passgen::run_generation(config, engine);
+                break;
+            case 2:
+                passgen::configure_interactive(config);
+                passgen::run_generation(config, engine);
+                break;
+            case 3:
+                passgen::apply_readable_preset(config);
+                passgen::print_config_summary(config);
+                passgen::run_generation(config, engine);
+                break;
+            case 4:
+                passgen::apply_standard_account_preset(config);
+                passgen::print_config_summary(config);
+                passgen::run_generation(config, engine);
+                break;
+            case 5:
+                passgen::print_config_summary(config);
+                break;
+            case 0:
+                running = false;
+                std::cout « "Выход из программы.\n";
+                break;
+            default:
+                break;
+        }
+    }
+
+    return 0;
+}
+
 
 
 
