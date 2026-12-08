@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <array> // Добавлено для std::array
 #include <cctype>
 #include <cmath>
 #include <cstdint>
@@ -128,10 +129,7 @@ std::size_t estimate_alphabet_size(const GeneratorConfig& cfg) {
     if (cfg.pronounceable_mode) {
         std::size_t size = 0;
         if (cfg.use_lower) {
-            size += std::string(cfg.avoid_ambiguous ? VOWELS
-
-
-_SAFE : VOWELS_LOWER).size();
+            size += std::string(cfg.avoid_ambiguous ? VOWELS_SAFE : VOWELS_LOWER).size();
             size += std::string(cfg.avoid_ambiguous ? CONSONANTS_SAFE : CONSONANTS_LOWER).size();
         }
         if (cfg.use_upper) {
@@ -237,10 +235,8 @@ std::string generate_standard(const GeneratorConfig& cfg, RandomEngine& engine) 
         buffer.push_back(combined[engine.index(combined.size())]);
     }
 
-    engine.shuffle(buffer)
+    engine.shuffle(buffer);
 
-
-;
     return std::string(buffer.begin(), buffer.end());
 }
 
@@ -280,7 +276,7 @@ PasswordReport analyze_password(const std::string& password, const GeneratorConf
         }
     }
 
-const std::size_t alphabet = estimate_alphabet_size(cfg);
+    const std::size_t alphabet = estimate_alphabet_size(cfg);
     if (!password.empty() && alphabet > 1) {
         report.entropy_bits = static_cast<double>(password.size()) * std::log2(static_cast<double>(alphabet));
     }
@@ -294,12 +290,12 @@ bool save_reports_to_file(const std::string& filename, const std::vector<Passwor
         return false;
     }
 
-    out « "Сгенерированные пароли\n";
-    out « "====================\n\n";
+    out << "Сгенерированные пароли\n";
+    out << "====================\n\n";
     for (std::size_t i = 0; i < reports.size(); ++i) {
-        out « (i + 1) « ". " « reports[i].password
-            « "  [" « reports[i].strength_label
-            « ", ~" « std::fixed « std::setprecision(1) « reports[i].entropy_bits « " бит]\n";
+        out << (i + 1) << ". " << reports[i].password
+            << "  [" << reports[i].strength_label
+            << ", ~" << std::fixed << std::setprecision(1) << reports[i].entropy_bits << " бит]\n";
     }
     return out.good();
 }
@@ -311,7 +307,7 @@ void clear_input_line() {
 
 int read_int_in_range(const std::string& prompt, int min_val, int max_val, int default_val) {
     while (true) {
-        std::cout « prompt « " [" « min_val « ".." « max_val « ", по умолч. " « default_val « "]: ";
+        std::cout << prompt << " [" << min_val << ".." << max_val << ", по умолч. " << default_val << "]: ";
         std::string line;
         if (!std::getline(std::cin, line)) {
             return default_val;
@@ -320,20 +316,20 @@ int read_int_in_range(const std::string& prompt, int min_val, int max_val, int d
             return default_val;
         }
 
-std::istringstream iss(line);
+        std::istringstream iss(line);
         int value = 0;
         char extra = '\0';
-        if ((iss » value) && !(iss » extra) && value >= min_val && value <= max_val) {
+        if ((iss >> value) && !(iss >> extra) && value >= min_val && value <= max_val) {
             return value;
         }
-        std::cout « "Ошибка: введите целое число от " « min_val « " до " « max_val « ".\n";
+        std::cout << "Ошибка: введите целое число от " << min_val << " до " << max_val << ".\n";
     }
 }
 
 bool read_yes_no(const std::string& prompt, bool default_val) {
     const char hint = default_val ? 'Y' : 'N';
     while (true) {
-        std::cout « prompt « " (y/n, по умолч. " « hint « "): ";
+        std::cout << prompt << " (y/n, по умолч. " << hint << "): ";
         std::string line;
         if (!std::getline(std::cin, line)) {
             return default_val;
@@ -349,12 +345,12 @@ bool read_yes_no(const std::string& prompt, bool default_val) {
         if (c == 'n' || c == 'н') {
             return false;
         }
-        std::cout « "Ошибка: введите 'y' (да) или 'n' (нет).\n";
+        std::cout << "Ошибка: введите 'y' (да) или 'n' (нет).\n";
     }
 }
 
 std::string read_filename(const std::string& prompt, const std::string& default_name) {
-    std::cout « prompt « " [по умолч. " « default_name « "]: ";
+    std::cout << prompt << " [по умолч. " << default_name << "]: ";
     std::string line;
     if (!std::getline(std::cin, line) || line.empty()) {
         return default_name;
@@ -363,21 +359,21 @@ std::string read_filename(const std::string& prompt, const std::string& default_
 }
 
 void print_config_summary(const GeneratorConfig& cfg) {
-    std::cout « "\n--- Текущие настройки ---\n";
-    std::cout « "Режим:               " « (cfg.pronounceable_mode ? "Читаемый (слоги)" : "Стандартный") « "\n";
-    std::cout « "Длина пароля:        " « cfg.length « "\n";
-    std::cout « "Количество:          " « cfg.count « "\n";
-    std::cout « "Строчные буквы (a-z): " « (cfg.use_lower ? "да" : "нет") « "\n";
-    std::cout « "Прописные (A-Z):     " « (cfg.use_upper ? "да" : "нет") « "\n";
-    std::cout « "Цифры (0-9):         " « (cfg.use_digits ? "да" : "нет") « "\n";
-    std::cout « "Спецсимволы:         " « (cfg.use_special ? "да" : "нет") « "\n";
-    std::cout « "Без похожих символов: " « (cfg.avoid_ambiguous ? "да" : "нет") « "\n";
-    std::cout « "Сохранять в файл:    " « (cfg.save_to_file ? cfg.output_filename : "нет") « "\n";
-    std::cout « "-------------------------\n\n";
+    std::cout << "\n--- Текущие настройки ---\n";
+    std::cout << "Режим:               " << (cfg.pronounceable_mode ? "Читаемый (слоги)" : "Стандартный") << "\n";
+    std::cout << "Длина пароля:        " << cfg.length << "\n";
+    std::cout << "Количество:          " << cfg.count << "\n";
+    std::cout << "Строчные буквы (a-z): " << (cfg.use_lower ? "да" : "нет") << "\n";
+    std::cout << "Прописные (A-Z):     " << (cfg.use_upper ? "да" : "нет") << "\n";
+    std::cout << "Цифры (0-9):         " << (cfg.use_digits ? "да" : "нет") << "\n";
+    std::cout << "Спецсимволы:         " << (cfg.use_special ? "да" : "нет") << "\n";
+    std::cout << "Без похожих символов: " << (cfg.avoid_ambiguous ? "да" : "нет") << "\n";
+    std::cout << "Сохранять в файл:    " << (cfg.save_to_file ? cfg.output_filename : "нет") << "\n";
+    std::cout << "-------------------------\n\n";
 }
 
 void configure_interactive(GeneratorConfig& cfg) {
-    std::cout « "\n=== Настройка генератора обычных паролей ===\n";
+    std::cout << "\n=== Настройка генератора обычных паролей ===\n";
     cfg.length = static_cast<std::size_t>(read_int_in_range("Длина пароля", 4, 128, static_cast<int>(cfg.length)));
     cfg.count = read_int_in_range("Сколько паролей сгенерировать", 1, 100, cfg.count);
     cfg.pronounceable_mode = read_yes_no("Использовать читаемый слоговой режим", cfg.pronounceable_mode);
@@ -394,7 +390,7 @@ void configure_interactive(GeneratorConfig& cfg) {
     }
 
     if (!cfg.use_lower && !cfg.use_upper && !cfg.use_digits && !cfg.use_special) {
-        std::cout « "Ни один набор не выбран — автоматически включены строчные буквы.\n";
+        std::cout << "Ни один набор не выбран — автоматически включены строчные буквы.\n";
         cfg.use_lower = true;
     }
 
@@ -413,44 +409,42 @@ void run_generation(const GeneratorConfig& cfg, RandomEngine& engine) {
         reports.push_back(analyze_password(pwd, cfg));
     }
 
-    std::cout « "\n=== Результат генерации ===\n";
+    std::cout << "\n=== Результат генерации ===\n";
     for (std::size_t i = 0; i < reports.size(); ++i) {
         const auto& r = reports[i];
-        std::cout « std::setw(2) « (i + 1) « ") "
-                  « std::setw(static_cast<int>(std::max<std::size_t>(16, cfg.length + 2))) « std::left « r.password
-                  « " | " « std::setw(14) « r.strength_label
-                  « " | ~" « std::fixed « std::setprecision(1) « r.entropy_bits « " бит\n";
+        std::cout << std::setw(2) << (i + 1) << ") "
+                  << std::setw(static_cast<int>(std::max<std::size_t>(16, cfg.length + 2))) << std::left << r.password
+                  << " | " << std::setw(14) << r.strength_label
+                  << " | ~" << std::fixed << std::setprecision(1) << r.entropy_bits << " бит\n";
     }
 
-std::cout « "===========================\n";
+    std::cout << "===========================\n";
 
     if (cfg.save_to_file) {
         if (save_reports_to_file(cfg.output_filename, reports)) {
-            std::cout « "Пароли сохранены в файл: " « cfg.output_filename « "\n";
+            std::cout << "Пароли сохранены в файл: " << cfg.output_filename << "\n";
         } else {
-            std::cout « "Ошибка записи в файл: " « cfg.output_filename « "\n";
+            std::cout << "Ошибка записи в файл: " << cfg.output_filename << "\n";
         }
     }
 }
 
 void print_main_menu() {
-    std::cout « "\n========================================\n";
-    std::cout « "      ГЕНЕРАТОР ОБЫЧНЫХ ПАРОЛЕЙ (C++17)   \n";
-    std::cout « "========================================\n";
-    std::cout « "1. Быстрая генерация по текущим настройкам\n";
-    std::cout « "2. Настроить параметры и сгенерировать\n";
-    std::cout « "3. Профиль «Обычный читаемый пароль» (12 симв.)\n";
-    std::cout « "4. Профиль «Стандартный аккаунт» (14 симв., без 0/O/1/l/I)\n";
-    std::cout « "5. Показать текущие настройки\n";
-    std::cout « "0. Выход\n";
-    std::cout « "----------------------------------------\n";
+    std::cout << "\n========================================\n";
+    std::cout << "      ГЕНЕРАТОР ОБЫЧНЫХ ПАРОЛЕЙ (C++17)   \n";
+    std::cout << "========================================\n";
+    std::cout << "1. Быстрая генерация по текущим настройкам\n";
+    std::cout << "2. Настроить параметры и сгенерировать\n";
+    std::cout << "3. Профиль «Обычный читаемый пароль» (12 симв.)\n";
+    std::cout << "4. Профиль «Стандартный аккаунт» (14 симв., без 0/O/1/l/I)\n";
+    std::cout << "5. Показать текущие настройки\n";
+    std::cout << "0. Выход\n";
+    std::cout << "----------------------------------------\n";
 }
 
 void apply_readable_preset(GeneratorConfig& cfg) {
     cfg.length = 12;
-
-
-cfg.count = 5;
+    cfg.count = 5;
     cfg.pronounceable_mode = true;
     cfg.use_lower = true;
     cfg.use_upper = true;
@@ -478,14 +472,14 @@ int main() {
 
     passgen::RandomEngine engine;
     passgen::GeneratorConfig config;
-    apply_standard_account_preset(config);
+    passgen::apply_standard_account_preset(config);
 
     bool running = true;
     while (running) {
         passgen::print_main_menu();
         int choice = passgen::read_int_in_range("Выберите пункт меню", 0, 5, 1);
 
-switch (choice) {
+        switch (choice) {
             case 1:
                 passgen::run_generation(config, engine);
                 break;
@@ -508,7 +502,7 @@ switch (choice) {
                 break;
             case 0:
                 running = false;
-                std::cout « "Выход из программы.\n";
+                std::cout << "Выход из программы.\n";
                 break;
             default:
                 break;
@@ -517,10 +511,6 @@ switch (choice) {
 
     return 0;
 }
-
-
-
-
 
 
 
